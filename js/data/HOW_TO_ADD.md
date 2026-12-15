@@ -52,12 +52,13 @@ npm run sim
 }
 ```
 
-2. `js/data/enemies/dungeon-06.js` を作り、難易度1〜5それぞれに敵を2体以上書く（下の「敵」）。
-3. `js/data/enemies/index.js` に import し、`enemies` 配列へ展開する。
-4. `js/data/skills/dungeon-06.js` を作り、難易度1〜5のスキルを1つずつ書く。
-5. `js/data/skills/index.js` に import し、`skills` 配列へ展開する。
+2. `js/data/enemies/dungeon-06.js` を作り、難易度1〜5それぞれに通常の敵を2体以上書く（下の「敵」）。
+3. `js/data/enemies/bosses.js` に、そのダンジョンの強い敵を難易度ごとに1体足す。出現率は `js/config.js` の `BOSS_CHANCE` で、10を超えない。
+4. `js/data/enemies/index.js` に通常敵の import を足し、`enemies` 配列へ展開する。強い敵は `bosses.js` 経由で既に入る。
+5. `js/data/skills/dungeon-06.js` を作り、難易度1〜5のスキルを1つずつ書く。
+6. `js/data/skills/index.js` に import し、`skills` 配列へ展開する。
 
-5段階をすべて初めて勝つと、装備枠が1つ増え、配列の次のダンジョンが開く。
+強い敵を倒すとその難易度を踏破し、次の難易度が開く。5段階の強い敵をすべて倒すと、装備枠が1つ増え、配列の次のダンジョンが開く。通常の敵に勝っても踏破にはならない。出撃画面には敵の名前も数値も出さない。
 経験値はダンジョンに書かない。勝利 10〜12、敗北 7〜9 で固定。
 
 ## 敵を足す・数値を変える
@@ -67,8 +68,9 @@ npm run sim
 ```js
 defineEnemy({
   dungeonId: "cave",     // dungeons.js の id
-  difficulty: 1,         // 1〜5。同じ難度に2体以上。戦闘ではその中から1体
+  difficulty: 1,         // 1〜5。同じ難度に通常敵を2体以上。強い敵は bosses.js に1体
   key: "new-one",        // そのダンジョン内で一意。id はここから作られる
+  boss: false,           // 強い敵は true。出現は BOSS_CHANCE%。倒すと次の難易度が開く
   name: "新しい敵",
   flavor: "ダンジョン画面の詳細に出る一文。",
   stats: {

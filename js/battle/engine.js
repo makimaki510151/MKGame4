@@ -58,12 +58,6 @@ export function runBattle({ player, enemy, rng, maxActions = MAX_ACTIONS }) {
   let playerActions = 0;
   let enemyActions = 0;
 
-  log.push({
-    k: "system",
-    text: "素早さの速いほうを目標値にし、行動値に素早さを足す。届いたら目標値を引いて行動する。同じ素早さの順番は乱数。2倍なら行動も約2倍。",
-  });
-  log.push({ k: "info", text: statLine(player) });
-  log.push({ k: "info", text: statLine(enemy) });
   const names = player.skills.length ? player.skills.map((skill) => skill.name).join("、") : "なし";
   log.push({ k: "info", text: `装備（上の枠から発動）: ${names}` });
 
@@ -117,17 +111,11 @@ export function runBattle({ player, enemy, rng, maxActions = MAX_ACTIONS }) {
 
 function performAction(actor, foe, log, rng) {
   log.push({ k: "turn", side: actor.side, text: `― ${actor.name}の行動 ―` });
-  log.push({
-    k: "formula",
-    side: actor.side,
-    text: `この瞬間の素早さ ${fmt(actor.tickSpeed)}。行動値へ加算し、速いほうの素早さを引いてから行動した。`,
-  });
   // 自分の行動のはじめに、シールドは0になる。そのあと持続ダメージ。
   clearShield(actor, log);
   tickDots(actor, log);
   if (actor.hp <= 0) return;
 
-  log.push({ k: "attack", side: actor.side, text: "通常攻撃。" });
   actor.attackCount += 1;
   executeEffects([{ op: "damage", ref: "attack", mult: 1 }], makeCtx(actor, foe, log, rng, { id: "_normal", name: "通常攻撃" }));
   if (actor.hp <= 0 || foe.hp <= 0) return;
@@ -152,12 +140,3 @@ function makeCtx(actor, foe, log, rng, skill) {
   return { actor, foe, log, rng, skill, consumedMarks: [] };
 }
 
-function statLine(unit) {
-  const stats = unit.base;
-  return `${unit.name}　体力 ${stats.maxHp}　攻撃 ${stats.attack}　防御 ${stats.defense}　魔力 ${stats.magic}　素早さ ${stats.speed}　命中 ${stats.accuracy}　回避 ${stats.evasion}　会心 ${stats.critRate}%　倍率 ${stats.critDamage}%`;
-}
-
-function fmt(value) {
-  const rounded = Math.round(value * 10) / 10;
-  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
-}

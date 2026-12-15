@@ -24,7 +24,7 @@ export function createSave() {
     clears: {},
     /** 直近の戦闘ログ。新しいものが先頭。 */
     history: [],
-    settings: { detailLog: true },
+    settings: { formula: false },
     lifetime: { battles: 0, wins: 0 },
   };
 }
@@ -71,7 +71,7 @@ export function normalizeSave(raw) {
     return id;
   });
   save.history = Array.isArray(raw.history) ? raw.history.slice(0, 30) : [];
-  save.settings = { detailLog: raw.settings?.detailLog !== false };
+  save.settings = { formula: raw.settings?.formula === true };
   save.lifetime = {
     battles: clampInt(raw.lifetime?.battles, 0, 10000000),
     wins: clampInt(raw.lifetime?.wins, 0, 10000000),

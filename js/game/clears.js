@@ -14,6 +14,13 @@ export function isDifficultyCleared(save, dungeonId, difficulty) {
   return Boolean(save.clears?.[dungeonId]?.[difficulty]);
 }
 
+/** ダンジョンが開いていて、直前の難易度の強い敵を倒している。難易度1はダンジョンが開けば戦える。 */
+export function isDifficultyOpen(save, dungeonId, difficulty) {
+  if (!isDungeonUnlocked(save, dungeonId)) return false;
+  if (difficulty <= 1) return true;
+  return isDifficultyCleared(save, dungeonId, difficulty - 1);
+}
+
 /** 配列の先頭から順に開く。直前のダンジョンを完全踏破すると次が開く。 */
 export function isDungeonUnlocked(save, dungeonId) {
   const index = dungeons.findIndex((dungeon) => dungeon.id === dungeonId);
