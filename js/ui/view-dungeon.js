@@ -2,14 +2,16 @@ import { dungeons } from "../data/dungeons.js";
 import { clearedCount, isDifficultyCleared, isDifficultyOpen, isDungeonUnlocked, isFullyCleared } from "../game/clears.js";
 import { esc, pct } from "./format.js";
 
+const TONES = ["gold", "violet", "green", "ember", "blue"];
+
 export function viewDungeon(save) {
-  const cards = dungeons.map((dungeon) => renderDungeon(save, dungeon)).join("");
+  const cards = dungeons.map((dungeon, index) => renderDungeon(save, dungeon, TONES[index % TONES.length])).join("");
   return `
     <section>
       <header class="page-head">
         <div>
-          <h1>出撃</h1>
-          <p>難易度1から。まれに強い敵が出て、倒すと次の難易度が開く。</p>
+          <h1>どこで暴れる？</h1>
+          <p>光っている難易度から。まれに強い敵が出て、倒すと次が開く。</p>
         </div>
       </header>
       ${cards}
@@ -17,7 +19,7 @@ export function viewDungeon(save) {
   `;
 }
 
-function renderDungeon(save, dungeon) {
+function renderDungeon(save, dungeon, tone) {
   const unlocked = isDungeonUnlocked(save, dungeon.id);
   const full = isFullyCleared(save, dungeon.id);
   const count = clearedCount(save, dungeon.id);
@@ -26,7 +28,7 @@ function renderDungeon(save, dungeon) {
     .join("");
   const fights = [1, 2, 3, 4, 5].map((difficulty) => fightCell(save, dungeon, difficulty, unlocked)).join("");
   return `
-    <article class="mission ${unlocked ? "" : "is-locked"} ${full ? "is-complete" : ""}">
+    <article class="mission tone-${tone} ${unlocked ? "" : "is-locked"} ${full ? "is-complete" : ""}">
       <div class="mission-top">
         <h2>${esc(dungeon.name)}</h2>
         <span class="pips" aria-label="踏破 ${count}/5">${pips}</span>
@@ -45,7 +47,7 @@ function fightCell(save, dungeon, difficulty, dungeonOpen) {
   return `
     <button type="button" class="stage-btn ${suggest ? "primary" : ""} ${cleared ? "is-cleared" : ""}" data-act="fight" data-dungeon="${esc(dungeon.id)}" data-difficulty="${difficulty}" ${open ? "" : "disabled"}>
       <strong>${difficulty}</strong>
-      <small>${open ? pct(dungeon.dropRates[difficulty]) : "閉"}</small>
+      <small>${open ? `${suggest ? "次 " : ""}${pct(dungeon.dropRates[difficulty])}` : "閉"}</small>
     </button>
   `;
 }

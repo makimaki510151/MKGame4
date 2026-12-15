@@ -18,7 +18,7 @@ export function viewCodex(save, filter) {
       <header class="page-head">
         <div>
           <h1>図鑑</h1>
-          <p>${ownedCount} / ${skills.length}　入手したものだけ、効果とドロップ率が出る。</p>
+          <p>${ownedCount} / ${skills.length}　集めた分だけ偉い。入手したものだけ、効果とドロップ率が出る。</p>
         </div>
       </header>
       <div class="filters">${filters}</div>

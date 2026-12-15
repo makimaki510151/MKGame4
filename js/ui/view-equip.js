@@ -56,7 +56,7 @@ export function viewEquip(save) {
       <header class="page-head">
         <div>
           <h1>装備</h1>
-          <p>${slots} 枠。上の枠から順に発動する。印を付ける技は、食べる技より上。</p>
+          <p>${slots} 枠。上から順に勝手に出る。印を付ける技は、食べる技より上。</p>
         </div>
       </header>
       <ul class="slots">${slotHtml}</ul>
