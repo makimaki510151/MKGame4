@@ -16,6 +16,9 @@ export function viewBattle(battle, { detail, reviewing }) {
     ? "<li>レベル100。転生できる。</li>"
     : "";
   const drop = battle.drop ? renderDrop(battle.drop) : battle.victory ? "<p>スキルは落ちなかった。</p>" : "";
+  const bossNote = battle.bossKill
+    ? `<p class="banner">強い敵を倒した。${battle.unlockedDifficulty ? `難易度${battle.unlockedDifficulty}が開いた。` : ""}</p>`
+    : "";
   const clearNote = battle.justFull
     ? `<p class="banner">完全踏破。装備枠 ${battle.slotCount}。${battle.unlockedDungeon ? `${esc(battle.unlockedDungeon.name)}が開いた。` : "これがいまの最奥。"}</p>`
     : "";
@@ -27,6 +30,7 @@ export function viewBattle(battle, { detail, reviewing }) {
       <p>${esc(xp)}</p>
       ${levels || cap ? `<ul class="levelups">${levels}${cap}</ul>` : ""}
       ${drop}
+      ${bossNote}
       ${clearNote}
       <p class="quiet">被ダメ　あなた ${battle.playerDamageTaken ?? "-"} / 相手 ${battle.enemyDamageTaken ?? "-"}　行動 ${battle.playerActions ?? "-"} / ${battle.enemyActions ?? "-"}</p>
       <div class="row-actions">

@@ -47,18 +47,27 @@ const rng = createRng(() => 0);
 const win = {
   victory: true,
   timeout: false,
+  boss: true,
   log: [{ k: "system", text: "勝利。" }],
   playerDamageTaken: 4,
   enemyDamageTaken: 8,
   playerActions: 3,
   enemyActions: 2,
 };
+const plainSave = createSave();
+const plain = applyBattleRewards(plainSave, { ...win, boss: false }, "cave", 1, rng);
+assert.equal(plain.drop.skillId, "cave_echo");
+assert.equal(plain.bossKill, false);
+assert.equal(plainSave.clears.cave, undefined);
+
 const first = applyBattleRewards(save, win, "cave", 1, rng);
 assert.equal(first.xpApplied, 10);
 assert.equal(first.drop.skillId, "cave_echo");
 assert.equal(first.drop.first, true);
 assert.equal(save.owned.cave_echo.drops, 1);
 assert.equal(save.clears.cave[1], true);
+assert.equal(first.bossKill, true);
+assert.equal(first.unlockedDifficulty, 2);
 assert.equal(save.xp, 10);
 
 save.clears.cave = { 1: true, 2: true, 3: true, 4: true };

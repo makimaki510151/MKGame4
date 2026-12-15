@@ -4,7 +4,7 @@ import { pickEnemy } from "../data/enemies/index.js";
 import { expandEffects, getSkill } from "../data/skills/index.js";
 import { deriveBaseStats } from "../progress.js";
 import { writeSave } from "../storage.js";
-import { isDungeonUnlocked } from "./clears.js";
+import { isDifficultyCleared, isDifficultyOpen, isDungeonUnlocked } from "./clears.js";
 import { createCombatant, runBattle } from "../battle/engine.js";
 import { applyBattleRewards } from "./rewards.js";
 
@@ -16,6 +16,7 @@ export function challenge(save, dungeonId, difficulty, options = {}) {
   const dungeon = getDungeon(dungeonId);
   if (!dungeon) return { error: "そのダンジョンは見つからない。" };
   if (!isDungeonUnlocked(save, dungeonId)) return { error: "そのダンジョンは、まだ開いていない。" };
+  if (!isDifficultyOpen(save, dungeonId, difficulty)) return { error: "その難易度は、まだ開いていない。" };
 
   const rng = options.rng || createRng();
   const enemyDef = pickEnemy(dungeonId, difficulty, rng);
@@ -47,10 +48,15 @@ export function challenge(save, dungeonId, difficulty, options = {}) {
     rng,
     maxActions: options.maxActions,
   });
+  battle.boss = Boolean(enemyDef.boss);
   battle.log.unshift({
     k: "system",
     text: `${dungeon.name}　難易度${difficulty}　${enemyDef.name}`,
   });
+  if (enemyDef.boss && !isDifficultyCleared(save, dungeonId, difficulty)) {
+    const next = difficulty < 5 ? "倒せば、次の難易度が開く。" : "倒せば、この難易度を踏破できる。";
+    battle.log.splice(1, 0, { k: "system", text: `強い敵が現れた。${next}` });
+  }
 
   const result = applyBattleRewards(save, battle, dungeonId, difficulty, rng);
   result.dungeonId = dungeonId;

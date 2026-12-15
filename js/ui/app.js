@@ -85,7 +85,7 @@ function onAction(state, target, root) {
     return;
   }
   if (act === "detail") {
-    state.save.settings.detailLog = !state.save.settings.detailLog;
+    state.save.settings.formula = !state.save.settings.formula;
     writeSave(state.save);
     draw(root, state, false);
     return;
@@ -193,7 +193,7 @@ function renderScreen(state, stats) {
     case "history":
       return viewHistory(state.save);
     case "battle":
-      return viewBattle(state.battle, { detail: state.save.settings.detailLog !== false, reviewing: state.reviewing });
+      return viewBattle(state.battle, { detail: state.save.settings.formula === true, reviewing: state.reviewing });
     case "dungeon":
       return viewDungeon(state.save);
     default:

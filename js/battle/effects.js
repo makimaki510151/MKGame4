@@ -133,7 +133,7 @@ function performDamage(effect, ctx) {
       `命中率 ${fmt(rate)}% = max(${MIN_HIT_RATE}, 100 - (回避${fmt(evasion)} / (命中${fmt(accuracy)} + ${HIT_ADJUST})) × 100 × ${HIT_COEFF})。判定 ${fmt(hitRoll)}。`,
     );
     if (hitRoll >= rate) {
-      push(ctx, "miss", `${prefix}${ctx.foe.name}への攻撃は外れた。命中率 ${fmt(rate)}%。`);
+      push(ctx, "miss", missLine(ctx, prefix));
       continue;
     }
     let critRate = effectiveStat(ctx.actor, "critRate") + (effect.critRateBonus || 0);
@@ -152,12 +152,7 @@ function performDamage(effect, ctx) {
       defense,
     });
     const rec = applyDamage(ctx.foe, result.damage);
-    const critText = crit.isCrit ? "会心！" : "命中。";
-    push(
-      ctx,
-      crit.isCrit ? "crit" : "hit",
-      `${prefix}${ctx.foe.name}へ${critText} ${result.damage}ダメージ（シールド${rec.absorbed}、体力${rec.hpLoss}）。体力 ${rec.hpBefore}→${ctx.foe.hp}。総ダメージ ${ctx.foe.damageTaken}。`,
-    );
+    push(ctx, crit.isCrit ? "crit" : "hit", hitLine(ctx, prefix, crit.isCrit, result.damage, rec));
     const ref = STAT_LABEL[effect.ref] || effect.ref || "値";
     pushFormula(
       ctx,
@@ -168,6 +163,20 @@ function performDamage(effect, ctx) {
       return;
     }
   }
+}
+
+function missLine(ctx, prefix) {
+  if (ctx.skill.id === "_normal") return `${ctx.actor.name}が${ctx.foe.name}に攻撃。外れた。`;
+  return `${prefix}${ctx.foe.name}への攻撃は外れた。`;
+}
+
+function hitLine(ctx, prefix, isCrit, damage, rec) {
+  if (ctx.skill.id === "_normal") {
+    const crit = isCrit ? "会心。" : "";
+    return `${ctx.actor.name}が${ctx.foe.name}に攻撃。${crit}${damage}ダメージ。`;
+  }
+  const critText = isCrit ? "会心！" : "命中。";
+  return `${prefix}${ctx.foe.name}へ${critText} ${damage}ダメージ（シールド${rec.absorbed}、体力${rec.hpLoss}）。体力 ${rec.hpBefore}→${ctx.foe.hp}。総ダメージ ${ctx.foe.damageTaken}。`;
 }
 
 function performHeal(effect, ctx) {

@@ -52,5 +52,11 @@ export const MILESTONE_DROPS = [10, 100, 1000];
 /** 難易度の段階数。ダンジョンは必ずこの数だけ敵とスキルを持つ。 */
 export const DIFFICULTY_COUNT = 5;
 
+/**
+ * 各難易度で、通常の敵ではなく強い敵が出る確率（パーセント）。
+ * 10を超えない。この敵を倒すと、次の難易度が開く。
+ */
+export const BOSS_CHANCE = 8;
+
 /** ブラウザの localStorage に保存するキー。構成を壊す変更をしたら数字を上げる。 */
 export const SAVE_KEY = "mkgame4.save.v1";

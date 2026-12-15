@@ -1,4 +1,4 @@
-import { DIFFICULTY_COUNT, MILESTONE_DROPS } from "./config.js";
+import { BOSS_CHANCE, DIFFICULTY_COUNT, MILESTONE_DROPS } from "./config.js";
 import { dungeons } from "./data/dungeons.js";
 import { GROWTH, GROWTH_CYCLE } from "./data/growth.js";
 import { MARKS } from "./data/marks.js";
@@ -28,6 +28,10 @@ const REFS = new Set([
  */
 export function validateData() {
   const errors = [];
+  if (typeof BOSS_CHANCE !== "number" || BOSS_CHANCE < 0 || BOSS_CHANCE > 10) {
+    errors.push(`強い敵の出現率 BOSS_CHANCE は 0〜10 にする（今は ${BOSS_CHANCE}）`);
+  }
+
   const dungeonIds = new Set();
   for (const dungeon of dungeons) {
     if (dungeonIds.has(dungeon.id)) errors.push(`ダンジョン id が重複: ${dungeon.id}`);
@@ -71,8 +75,11 @@ export function validateData() {
   for (const dungeon of dungeons) {
     for (let difficulty = 1; difficulty <= DIFFICULTY_COUNT; difficulty += 1) {
       const foundEnemies = enemies.filter((enemy) => enemy.dungeonId === dungeon.id && enemy.difficulty === difficulty);
+      const bosses = foundEnemies.filter((enemy) => enemy.boss);
+      const normals = foundEnemies.filter((enemy) => !enemy.boss);
       const foundSkills = skills.filter((skill) => skill.dungeonId === dungeon.id && skill.difficulty === difficulty);
-      if (foundEnemies.length < 2) errors.push(`${dungeon.name} 難易度${difficulty} の敵が ${foundEnemies.length} 体（2体以上にする）`);
+      if (normals.length < 2) errors.push(`${dungeon.name} 難易度${difficulty} の通常敵が ${normals.length} 体（2体以上にする）`);
+      if (bosses.length !== 1) errors.push(`${dungeon.name} 難易度${difficulty} の強い敵が ${bosses.length} 体（1体にする）`);
       if (foundSkills.length !== 1) errors.push(`${dungeon.name} 難易度${difficulty} のスキルが ${foundSkills.length} 個（1個にする）`);
     }
   }
