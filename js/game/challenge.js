@@ -1,6 +1,6 @@
 import { createRng } from "../rng.js";
 import { getDungeon } from "../data/dungeons.js";
-import { getEnemy } from "../data/enemies/index.js";
+import { pickEnemy } from "../data/enemies/index.js";
 import { expandEffects, getSkill } from "../data/skills/index.js";
 import { deriveBaseStats } from "../progress.js";
 import { writeSave } from "../storage.js";
@@ -14,11 +14,12 @@ import { applyBattleRewards } from "./rewards.js";
  */
 export function challenge(save, dungeonId, difficulty, options = {}) {
   const dungeon = getDungeon(dungeonId);
-  const enemyDef = getEnemy(dungeonId, difficulty);
-  if (!dungeon || !enemyDef) return { error: "そのダンジョンは見つからない。" };
+  if (!dungeon) return { error: "そのダンジョンは見つからない。" };
   if (!isDungeonUnlocked(save, dungeonId)) return { error: "そのダンジョンは、まだ開いていない。" };
 
   const rng = options.rng || createRng();
+  const enemyDef = pickEnemy(dungeonId, difficulty, rng);
+  if (!enemyDef) return { error: "その難易度には、敵がいない。" };
   const stats = deriveBaseStats(save.level, save.rebirths);
   const skills = [];
   for (const skillId of save.equipped) {

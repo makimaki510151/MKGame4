@@ -52,7 +52,7 @@ npm run sim
 }
 ```
 
-2. `js/data/enemies/dungeon-06.js` を作り、難易度1〜5の敵を書く（下の「敵」）。
+2. `js/data/enemies/dungeon-06.js` を作り、難易度1〜5それぞれに敵を2体以上書く（下の「敵」）。
 3. `js/data/enemies/index.js` に import し、`enemies` 配列へ展開する。
 4. `js/data/skills/dungeon-06.js` を作り、難易度1〜5のスキルを1つずつ書く。
 5. `js/data/skills/index.js` に import し、`skills` 配列へ展開する。
@@ -67,7 +67,8 @@ npm run sim
 ```js
 defineEnemy({
   dungeonId: "cave",     // dungeons.js の id
-  difficulty: 1,         // 1〜5。同じ難度は1体だけ
+  difficulty: 1,         // 1〜5。同じ難度に2体以上。戦闘ではその中から1体
+  key: "new-one",        // そのダンジョン内で一意。id はここから作られる
   name: "新しい敵",
   flavor: "ダンジョン画面の詳細に出る一文。",
   stats: {
@@ -85,6 +86,10 @@ defineEnemy({
   ],
 })
 ```
+
+同じ難易度の強さをそろえたいときは、`shiftStats(基準, { maxHp: 20, attack: -2 })` で差分だけ書ける。基準そのものをコピーして、数値を直接書き換えてもよい。
+
+挑戦するたびに、その難易度の敵から1体が選ばれる。1戦に複数体は出ない。再挑戦でも、また1体引き直す。
 
 敵スキルにマイルストーンは無い。`trigger` は、その敵の通常攻撃が n 回たまると発動する、という意味。
 いま実装されている発動は `every_attacks` だけ。別の発動を足すときは `js/battle/engine.js` のカウント処理と、この説明を両方直す。
@@ -115,7 +120,7 @@ defineEnemy({
 
 ルール:
 
-- 入手前の図鑑には名前も効果も出ない。入手後、`summary` と `effects` は最初から見える。
+- 入手前の図鑑には名前も効果もドロップ率も出ない。入手後、`summary` と `effects` と、その難易度のドロップ率が見える。
 - `milestones` は最初からデータに書いておく。画面では、その回数をドロップするまで summary も効果も `???`。
 - このゲームはブラウザだけで動くので、データのファイルを開けば中身は読める。隠しているのは画面上だけ。
 - ドロップ回数は、同じスキルが再び落ちるたびに増える。戦闘で使う強さは、その戦闘の開始時点の回数。
