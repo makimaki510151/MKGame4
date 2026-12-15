@@ -38,8 +38,8 @@ export function validateData() {
     dungeonIds.add(dungeon.id);
     for (let difficulty = 1; difficulty <= DIFFICULTY_COUNT; difficulty += 1) {
       const rate = dungeon.dropRates?.[difficulty];
-      if (typeof rate !== "number" || rate < 0 || rate > 100) {
-        errors.push(`${dungeon.name} 難易度${difficulty} のドロップ率が 0〜100 の数値ではない`);
+      if (typeof rate !== "number" || rate < 0 || rate > 10) {
+        errors.push(`${dungeon.name} 難易度${difficulty} のドロップ率が 0〜10 の数値ではない`);
       }
     }
   }

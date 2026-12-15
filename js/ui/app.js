@@ -11,10 +11,10 @@ import { viewHome } from "./view-home.js";
 import { viewStatus } from "./view-status.js";
 
 const NAV = [
-  ["home", "ホーム"],
-  ["dungeon", "出撃"],
-  ["equip", "装備"],
-  ["codex", "図鑑"],
+  ["home", "ホーム", "家"],
+  ["dungeon", "出撃", "戦"],
+  ["equip", "装備", "技"],
+  ["codex", "図鑑", "図"],
 ];
 
 export function startApp(root) {
@@ -153,7 +153,7 @@ function draw(root, state, toTop) {
   const xpLabel = save.level >= MAX_LEVEL ? "上限" : `${save.xp}/${XP_PER_LEVEL}`;
   const navCurrent = NAV.some(([id]) => id === state.screen) ? state.screen : "";
   root.innerHTML = `
-    <div class="app">
+    <div class="app ${state.screen === "battle" ? "is-battle" : ""}">
       <header class="top">
         <button type="button" class="brand" data-act="screen" data-screen="home">
           <span class="brand-mark">4</span>
@@ -174,7 +174,7 @@ function draw(root, state, toTop) {
       ${state.notice ? `<p class="notice" role="status">${esc(state.notice)}</p>` : ""}
       <main class="stage">${renderScreen(state, stats)}</main>
       <nav class="dock" aria-label="メイン">
-        ${NAV.map(([id, label]) => `<button type="button" data-act="screen" data-screen="${id}" class="${navCurrent === id ? "is-on" : ""}" ${navCurrent === id ? "aria-current=\"page\"" : ""}>${label}</button>`).join("")}
+        ${NAV.map(([id, label, mark]) => `<button type="button" data-act="screen" data-screen="${id}" class="${navCurrent === id ? "is-on" : ""}" ${navCurrent === id ? "aria-current=\"page\"" : ""}><span class="dock-mark">${mark}</span>${label}</button>`).join("")}
       </nav>
     </div>
   `;

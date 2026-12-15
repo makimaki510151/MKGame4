@@ -42,7 +42,7 @@ const ownedSave = createSave();
 ownedSave.owned.cave_echo = { drops: 3 };
 const ownedCodex = viewCodex(ownedSave, "cave");
 assert.ok(ownedCodex.includes("斬撃の残響"));
-assert.ok(ownedCodex.includes("40%"));
+assert.ok(ownedCodex.includes("10%"));
 
 const low = challenge(createSave(), "cave", 1, { persist: false, rng: createRng(() => 0), now: 0 });
 const high = challenge(createSave(), "cave", 1, { persist: false, rng: createRng(() => 0.999), now: 0 });
@@ -65,5 +65,9 @@ assert.ok(hiddenBattle.includes("hide-formula"));
 const battleHtml = viewBattle(fought, { detail: true, reviewing: false });
 assert.equal(battleHtml.includes("undefined"), false);
 assert.ok(battleHtml.includes("もう一度"));
+assert.ok(battleHtml.includes("battle-bar"));
+const reviewHtml = viewBattle(fought, { detail: false, reviewing: true });
+assert.ok(reviewHtml.includes("記録へ戻る"));
+assert.ok(reviewHtml.includes("class=\"primary retry\""));
 
 console.log("ok ui");

@@ -12,7 +12,7 @@ export function viewHome(save, stats) {
     .filter(Boolean);
   const chips = equipped.length
     ? `<div class="chips">${equipped.map((skill) => `<span class="chip">${esc(skill.name)}</span>`).join("")}</div>`
-    : `<p class="quiet">装備なし。通常攻撃だけで戦う。</p>`;
+    : `<p class="quiet">装備なし。技は勝って拾う。今は通常攻撃だけ。</p>`;
   const last = save.history[0];
   const lastHtml = last
     ? `<button type="button" class="last-fight" data-act="history" data-index="0">
@@ -20,13 +20,14 @@ export function viewHome(save, stats) {
         <span>${esc(last.dungeonName)}　難易度${last.difficulty}　${esc(last.enemyName)}</span>
         <span class="quiet">${esc(formatWhen(last.at))}</span>
       </button>`
-    : `<p class="quiet">まだ戦闘がない。</p>`;
+    : `<p class="quiet">まだ戦闘がない。上の金色が入口。</p>`;
   return `
     <section class="home">
       <div class="launch">
+        <p class="ribbon">いま押すのはこれ</p>
         <div>
-          <h1>出撃</h1>
-          <p class="quiet">戦闘 ${save.lifetime.battles}　勝利 ${save.lifetime.wins}　枠 ${equipped.length}/${slots}</p>
+          <h1>勝手に暴れる</h1>
+          <p class="quiet">戦闘 ${save.lifetime.battles}　勝利 ${save.lifetime.wins}　枠 ${equipped.length}/${slots}　あなたは見る係</p>
         </div>
         <button type="button" class="primary launch-btn" data-act="screen" data-screen="dungeon">ダンジョンを選ぶ</button>
       </div>
