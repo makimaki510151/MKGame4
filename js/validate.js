@@ -72,7 +72,7 @@ export function validateData() {
     for (let difficulty = 1; difficulty <= DIFFICULTY_COUNT; difficulty += 1) {
       const foundEnemies = enemies.filter((enemy) => enemy.dungeonId === dungeon.id && enemy.difficulty === difficulty);
       const foundSkills = skills.filter((skill) => skill.dungeonId === dungeon.id && skill.difficulty === difficulty);
-      if (foundEnemies.length !== 1) errors.push(`${dungeon.name} 難易度${difficulty} の敵が ${foundEnemies.length} 体（1体にする）`);
+      if (foundEnemies.length < 2) errors.push(`${dungeon.name} 難易度${difficulty} の敵が ${foundEnemies.length} 体（2体以上にする）`);
       if (foundSkills.length !== 1) errors.push(`${dungeon.name} 難易度${difficulty} のスキルが ${foundSkills.length} 個（1個にする）`);
     }
   }

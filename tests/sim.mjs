@@ -1,6 +1,6 @@
 import { createRng } from "../js/rng.js";
 import { dungeons } from "../js/data/dungeons.js";
-import { getEnemy } from "../js/data/enemies/index.js";
+import { enemiesAt } from "../js/data/enemies/index.js";
 import { expandEffects, skills as allSkills } from "../js/data/skills/index.js";
 import { deriveBaseStats } from "../js/progress.js";
 import { BASE_SKILL_SLOTS } from "../js/config.js";
@@ -25,10 +25,11 @@ function loadout(dungeonIndex) {
 
 function winRate(level, dungeonIndex, difficulty, withSkills) {
   const dungeon = dungeons[dungeonIndex];
-  const enemyDef = getEnemy(dungeon.id, difficulty);
+  const pool = enemiesAt(dungeon.id, difficulty);
   let wins = 0;
   let timeouts = 0;
   for (let i = 0; i < runs; i += 1) {
+    const enemyDef = pool[i % pool.length];
     const rng = createRng(Math.random);
     const player = createCombatant({
       name: "あなた",

@@ -14,10 +14,12 @@ export function viewCodex(save, filter) {
     .map((dungeon) => renderDungeon(save, dungeon))
     .join("");
   return `
-    <section class="panel">
-      <header class="panel-head">
-        <h2>スキル図鑑</h2>
-        <p>入手すると登録される。${ownedCount} / ${skills.length}。詳細、ドロップ率、ドロップ回数、解放済みの追加効果が見られる。未解放の追加効果は、中身が決まっていても ??? のまま。</p>
+    <section>
+      <header class="page-head">
+        <div>
+          <h1>図鑑</h1>
+          <p>${ownedCount} / ${skills.length}　入手したものだけ、効果とドロップ率が出る。</p>
+        </div>
       </header>
       <div class="filters">${filters}</div>
       ${body}
@@ -32,15 +34,15 @@ function renderDungeon(save, dungeon) {
     if (!owned) {
       return `
         <article class="codex-card is-unknown">
-          <p class="eyebrow">難易度 ${difficulty}</p>
+          <p class="meta">難易度 ${difficulty}</p>
           <h3>未発見</h3>
-          <p>ドロップ率 ${pct(dungeon.dropRates[difficulty])}。勝ったときだけ判定される。</p>
+          <p>まだ入手していない。</p>
         </article>
       `;
     }
     return renderOwned(save, dungeon, skill, owned.drops);
   }).join("");
-  return `<section class="codex-group"><h3>${esc(dungeon.name)}</h3><div class="codex-grid">${cards}</div></section>`;
+  return `<section class="codex-group"><h2>${esc(dungeon.name)}</h2><div class="codex-grid">${cards}</div></section>`;
 }
 
 function renderOwned(save, dungeon, skill, drops) {
@@ -52,14 +54,14 @@ function renderOwned(save, dungeon, skill, drops) {
   const milestones = (skill.milestones || []).map((milestone) => {
     const open = drops >= milestone.drops;
     if (!open) {
-      return `<li><strong>${milestone.drops}回</strong> ???<span class="muted">　あと ${milestone.drops - drops} 回</span></li>`;
+      return `<li><strong>${milestone.drops}回</strong> ???<span class="quiet">　あと ${milestone.drops - drops} 回</span></li>`;
     }
     const lines = describeEffects(milestone.effects).map((line) => `<span>${esc(line)}</span>`).join("");
     return `<li><strong>${milestone.drops}回　解放</strong> ${esc(milestone.summary)} ${lines}</li>`;
   }).join("");
   return `
     <article class="codex-card">
-      <p class="eyebrow">難易度 ${skill.difficulty}　${esc(typeLabel(skill.type))}</p>
+      <p class="meta">難易度 ${skill.difficulty}　${esc(typeLabel(skill.type))}</p>
       <h3>${esc(skill.name)}</h3>
       <p>${esc(triggerLabel(skill.trigger))}</p>
       <p>${esc(skill.summary)}</p>

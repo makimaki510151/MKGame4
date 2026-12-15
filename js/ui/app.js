@@ -1,3 +1,4 @@
+import { MAX_LEVEL, XP_PER_LEVEL } from "../config.js";
 import { challenge } from "../game/challenge.js";
 import { deriveBaseStats, rebirth } from "../progress.js";
 import { loadSave, resetSave, skillSlotCount, writeSave } from "../storage.js";
@@ -6,20 +7,20 @@ import { viewBattle, viewHistory } from "./view-battle.js";
 import { viewCodex } from "./view-codex.js";
 import { viewDungeon } from "./view-dungeon.js";
 import { viewEquip } from "./view-equip.js";
+import { viewHome } from "./view-home.js";
 import { viewStatus } from "./view-status.js";
 
-const TABS = [
-  ["dungeon", "ダンジョン"],
+const NAV = [
+  ["home", "ホーム"],
+  ["dungeon", "出撃"],
   ["equip", "装備"],
   ["codex", "図鑑"],
-  ["status", "状態"],
-  ["history", "記録"],
 ];
 
 export function startApp(root) {
   const state = {
     save: loadSave(),
-    screen: "dungeon",
+    screen: "home",
     battle: null,
     codex: "all",
     notice: "",
@@ -36,7 +37,7 @@ export function startApp(root) {
 function onAction(state, target, root) {
   const act = target.dataset.act;
   if (act === "screen") {
-    state.screen = target.dataset.screen || "dungeon";
+    state.screen = target.dataset.screen || "home";
     state.notice = "";
     draw(root, state, true);
     return;
@@ -106,7 +107,7 @@ function onAction(state, target, root) {
     if (!window.confirm("このブラウザの記録を消して、最初からにする？")) return;
     state.save = resetSave();
     state.battle = null;
-    state.screen = "dungeon";
+    state.screen = "home";
     state.notice = "記録を消した。";
     draw(root, state, true);
   }
@@ -149,20 +150,32 @@ function draw(root, state, toTop) {
   const y = window.scrollY;
   const save = state.save;
   const stats = deriveBaseStats(save.level, save.rebirths);
+  const xpLabel = save.level >= MAX_LEVEL ? "上限" : `${save.xp}/${XP_PER_LEVEL}`;
+  const navCurrent = NAV.some(([id]) => id === state.screen) ? state.screen : "";
   root.innerHTML = `
-    <div class="wrap">
-      <header class="mast">
-        <p class="eyebrow">MKGame4</p>
-        <h1>巻ゲーム4</h1>
-        <p class="tagline">パシッブスキルで大暴れ</p>
-        <p class="quick">Lv ${save.level}　EXP ${save.level >= 100 ? "上限" : `${save.xp}/100`}　転生 ${save.rebirths}　枠 ${skillSlotCount(save)}</p>
+    <div class="app">
+      <header class="top">
+        <button type="button" class="brand" data-act="screen" data-screen="home">
+          <span class="brand-mark">4</span>
+          <span>
+            <strong>巻ゲーム4</strong>
+            <small>Lv ${save.level}</small>
+          </span>
+        </button>
+        <div class="meters">
+          <div class="meter">
+            <span>EXP</span>
+            <div class="meter-track"><i style="width:${save.level >= MAX_LEVEL ? 100 : save.xp}%"></i></div>
+            <em>${esc(xpLabel)}</em>
+          </div>
+        </div>
+        <p class="top-meta">転生 ${save.rebirths}<br>枠 ${skillSlotCount(save)}</p>
       </header>
-      <nav class="tabs" aria-label="画面">
-        ${TABS.map(([id, label]) => `<button type="button" data-act="screen" data-screen="${id}" class="${state.screen === id ? "is-on" : ""}" ${state.screen === id ? "aria-current=\"page\"" : ""}>${label}</button>`).join("")}
-      </nav>
       ${state.notice ? `<p class="notice" role="status">${esc(state.notice)}</p>` : ""}
-      <main>${renderScreen(state, stats)}</main>
-      <footer>セーブはこのブラウザの中だけ。別の端末や、別のブラウザには残らない。</footer>
+      <main class="stage">${renderScreen(state, stats)}</main>
+      <nav class="dock" aria-label="メイン">
+        ${NAV.map(([id, label]) => `<button type="button" data-act="screen" data-screen="${id}" class="${navCurrent === id ? "is-on" : ""}" ${navCurrent === id ? "aria-current=\"page\"" : ""}>${label}</button>`).join("")}
+      </nav>
     </div>
   `;
   if (toTop) window.scrollTo(0, 0);
@@ -181,7 +194,9 @@ function renderScreen(state, stats) {
       return viewHistory(state.save);
     case "battle":
       return viewBattle(state.battle, { detail: state.save.settings.detailLog !== false, reviewing: state.reviewing });
-    default:
+    case "dungeon":
       return viewDungeon(state.save);
+    default:
+      return viewHome(state.save, stats);
   }
 }
