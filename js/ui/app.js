@@ -1,0 +1,187 @@
+import { challenge } from "../game/challenge.js";
+import { deriveBaseStats, rebirth } from "../progress.js";
+import { loadSave, resetSave, skillSlotCount, writeSave } from "../storage.js";
+import { esc } from "./format.js";
+import { viewBattle, viewHistory } from "./view-battle.js";
+import { viewCodex } from "./view-codex.js";
+import { viewDungeon } from "./view-dungeon.js";
+import { viewEquip } from "./view-equip.js";
+import { viewStatus } from "./view-status.js";
+
+const TABS = [
+  ["dungeon", "ダンジョン"],
+  ["equip", "装備"],
+  ["codex", "図鑑"],
+  ["status", "状態"],
+  ["history", "記録"],
+];
+
+export function startApp(root) {
+  const state = {
+    save: loadSave(),
+    screen: "dungeon",
+    battle: null,
+    codex: "all",
+    notice: "",
+    reviewing: false,
+  };
+  root.addEventListener("click", (event) => {
+    const target = event.target.closest("[data-act]");
+    if (!target || target.disabled) return;
+    onAction(state, target, root);
+  });
+  draw(root, state, true);
+}
+
+function onAction(state, target, root) {
+  const act = target.dataset.act;
+  if (act === "screen") {
+    state.screen = target.dataset.screen || "dungeon";
+    state.notice = "";
+    draw(root, state, true);
+    return;
+  }
+  if (act === "fight" || act === "retry") {
+    const result = challenge(state.save, target.dataset.dungeon, Number(target.dataset.difficulty));
+    if (result.error) {
+      state.notice = result.error;
+      draw(root, state, false);
+      return;
+    }
+    state.battle = result;
+    state.reviewing = false;
+    state.screen = "battle";
+    state.notice = "";
+    draw(root, state, true);
+    return;
+  }
+  if (act === "equip") {
+    equipSkill(state, target.dataset.skill);
+    draw(root, state, false);
+    return;
+  }
+  if (act === "unequip") {
+    const slot = Number(target.dataset.slot);
+    if (state.save.equipped[slot]) state.save.equipped[slot] = null;
+    writeSave(state.save);
+    draw(root, state, false);
+    return;
+  }
+  if (act === "codex") {
+    state.codex = target.dataset.dungeon || "all";
+    state.screen = "codex";
+    draw(root, state, false);
+    return;
+  }
+  if (act === "history") {
+    const battle = state.save.history[Number(target.dataset.index)];
+    if (!battle) return;
+    state.battle = battle;
+    state.reviewing = true;
+    state.screen = "battle";
+    state.notice = "";
+    draw(root, state, true);
+    return;
+  }
+  if (act === "detail") {
+    state.save.settings.detailLog = !state.save.settings.detailLog;
+    writeSave(state.save);
+    draw(root, state, false);
+    return;
+  }
+  if (act === "copy-log") {
+    copyLog(state, root);
+    return;
+  }
+  if (act === "rebirth") {
+    if (!window.confirm("転生するとレベルは1に戻り、ステータスもレベル1から組み直される。転生回数×10レベル分の成長は残る。転生する？")) return;
+    if (!rebirth(state.save)) return;
+    writeSave(state.save);
+    state.notice = `転生した。いま ${state.save.rebirths} 回。レベルは1。`;
+    state.screen = "status";
+    draw(root, state, true);
+    return;
+  }
+  if (act === "reset") {
+    if (!window.confirm("このブラウザの記録を消して、最初からにする？")) return;
+    state.save = resetSave();
+    state.battle = null;
+    state.screen = "dungeon";
+    state.notice = "記録を消した。";
+    draw(root, state, true);
+  }
+}
+
+function equipSkill(state, skillId) {
+  const save = state.save;
+  if (!skillId || !save.owned[skillId]) return;
+  if (save.equipped.includes(skillId)) return;
+  const slot = save.equipped.indexOf(null);
+  if (slot < 0) {
+    state.notice = "枠がいっぱいです。どれかを外してから装備してください。";
+    return;
+  }
+  save.equipped[slot] = skillId;
+  state.notice = "";
+  writeSave(save);
+}
+
+function copyLog(state, root) {
+  const text = (state.battle?.log || []).map((line) => line.text).join("\n");
+  if (!text || !navigator.clipboard?.writeText) {
+    state.notice = "この環境ではコピーできなかった。ログを選択してコピーしてください。";
+    draw(root, state, false);
+    return;
+  }
+  navigator.clipboard.writeText(text).then(
+    () => {
+      state.notice = "ログをコピーした。";
+      draw(root, state, false);
+    },
+    () => {
+      state.notice = "コピーできなかった。ログを選択してコピーしてください。";
+      draw(root, state, false);
+    },
+  );
+}
+
+function draw(root, state, toTop) {
+  const y = window.scrollY;
+  const save = state.save;
+  const stats = deriveBaseStats(save.level, save.rebirths);
+  root.innerHTML = `
+    <div class="wrap">
+      <header class="mast">
+        <p class="eyebrow">MKGame4</p>
+        <h1>巻ゲーム4</h1>
+        <p class="tagline">パシッブスキルで大暴れ</p>
+        <p class="quick">Lv ${save.level}　EXP ${save.level >= 100 ? "上限" : `${save.xp}/100`}　転生 ${save.rebirths}　枠 ${skillSlotCount(save)}</p>
+      </header>
+      <nav class="tabs" aria-label="画面">
+        ${TABS.map(([id, label]) => `<button type="button" data-act="screen" data-screen="${id}" class="${state.screen === id ? "is-on" : ""}" ${state.screen === id ? "aria-current=\"page\"" : ""}>${label}</button>`).join("")}
+      </nav>
+      ${state.notice ? `<p class="notice" role="status">${esc(state.notice)}</p>` : ""}
+      <main>${renderScreen(state, stats)}</main>
+      <footer>セーブはこのブラウザの中だけ。別の端末や、別のブラウザには残らない。</footer>
+    </div>
+  `;
+  if (toTop) window.scrollTo(0, 0);
+  else window.scrollTo(0, y);
+}
+
+function renderScreen(state, stats) {
+  switch (state.screen) {
+    case "status":
+      return viewStatus(state.save, stats);
+    case "equip":
+      return viewEquip(state.save);
+    case "codex":
+      return viewCodex(state.save, state.codex);
+    case "history":
+      return viewHistory(state.save);
+    case "battle":
+      return viewBattle(state.battle, { detail: state.save.settings.detailLog !== false, reviewing: state.reviewing });
+    default:
+      return viewDungeon(state.save);
+  }
+}
